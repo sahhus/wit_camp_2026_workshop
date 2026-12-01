@@ -1,0 +1,39 @@
+name: eval
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  offline:
+    name: tools, data and pipeline (no model)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python scripts/validate_data.py
+      - run: python -m pytest
+
+  gate:
+    name: regression gate (real model)
+    needs: offline
+    runs-on: ubuntu-latest
+    # Forks and PRs from outside do not get the token, so the gate only runs where it can.
+    if: ${{ vars.MODAL_URL != '' }}
+    env:
+      MODAL_URL: ${{ vars.MODAL_URL }}
+      WORKSHOP_TOKEN: ${{ secrets.WORKSHOP_TOKEN }}
+      EVAL_NUM_RUNS: "3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      # MODAL_URL and WORKSHOP_TOKEN point the agent and the judge at the workshop model.
+      - run: python -m pytest -m model -v
