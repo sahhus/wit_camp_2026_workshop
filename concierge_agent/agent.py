@@ -28,7 +28,7 @@ from . import tools_v1, tools_v2
 from .backend import agent_model, configure_from_env
 from .prompts import INSTRUCTION_V1, INSTRUCTION_V2
 
-RELEASE = "v1"
+RELEASE = "v2"
 # Above 0 on purpose: the workshop shows that the same question can get different answers, so a
 # test has to be run several times. Set 0 for the most repeatable runs a small model allows.
 TEMPERATURE = float(os.environ.get("CONCIERGE_TEMPERATURE", "0.2"))
